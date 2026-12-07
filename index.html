@@ -12,9 +12,20 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="ELARABY">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="config.js"></script>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import {initializeFirestore,collection,doc,setDoc,updateDoc,deleteDoc,onSnapshot} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+try{
+ const cfg=window.FIREBASE_CONFIG||{};
+ if(cfg.projectId){
+  const app=initializeApp(cfg);
+  const db=initializeFirestore(app,{experimentalForceLongPolling:true},cfg.databaseId||"(default)");
+  window.FSX={col:function(n){return{doc:function(id){const r=doc(db,n,id);return{set:function(o){return setDoc(r,o)},update:function(p){return updateDoc(r,p)},delete:function(){return deleteDoc(r)}}},onSnapshot:function(ok,er){return onSnapshot(collection(db,n),ok,er)}}}};
+  }
+}catch(e){window.FSERR=String(e&&e.message||e)}
+window.dispatchEvent(new Event("fsready"));
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <style>
 :root{--bg:#f4f6fa;--card:#fff;--tx:#14202e;--mu:#6b7785;--bd:#dde3ec;--pr:#0057b8;--prt:#fff;--ok:#12a150;--wa:#e08a00;--no:#d93636;
@@ -444,8 +455,12 @@ function draw(){
 (function(){
  tl=lang;tc0=co;R();setInterval(function(){draw()},300000);
  var tm=setTimeout(function(){if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+(window.DG?'<br><small dir="ltr">'+esc(window.DG)+'</small>':'')+'<br><br><button onclick="location.reload()">↻</button></div>'},10000);
- if(window.firebase&&window.FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId){window.DG="sdk ok, project "+FIREBASE_CONFIG.projectId;firebase.initializeApp(FIREBASE_CONFIG);var fs=firebase.firestore();fs.settings({experimentalForceLongPolling:true});try{fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}["orders","users","photos"].forEach(function(n){C[n]=fs.collection(n);C[n].onSnapshot(function(s){D[n]=s.docs.map(function(d){return d.data()});if(n==="orders")D[n].sort(function(a,b){return b.id-a.id});var fc=s.metadata&&s.metadata.fromCache;window.DG+=" | "+n+": "+(fc?"cache":"server")+" "+s.docs.length;if(!fc||s.docs.length){rd[n]=true;clearTimeout(tm)}draw()},function(e){window.DG+=" | "+n+" error: "+(e&&e.code);if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+'<br><small dir="ltr">'+esc(e&&e.code||"")+'</small></div>'})});return}
- if(!(window.claude&&claude.use)){window.DG=window.firebase?"config.js is missing or empty":"Firebase SDK did not load (www.gstatic.com blocked?)";return}
+ if(window.FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId){window.DG="project "+FIREBASE_CONFIG.projectId+" / db "+(FIREBASE_CONFIG.databaseId||"(default)")+" / SDK loading";
+  var go=function(){if(!window.FSX){window.DG="Firebase SDK did not load: "+(window.FSERR||"www.gstatic.com blocked?");return}
+   window.DG="sdk ok, project "+FIREBASE_CONFIG.projectId+" / db "+(FIREBASE_CONFIG.databaseId||"(default)");
+   ["orders","users","photos"].forEach(function(n){C[n]=FSX.col(n);C[n].onSnapshot(function(s){D[n]=s.docs.map(function(d){return d.data()});if(n==="orders")D[n].sort(function(a,b){return b.id-a.id});var fc=s.metadata&&s.metadata.fromCache;window.DG+=" | "+n+": "+(fc?"cache":"server")+" "+s.docs.length;if(!fc||s.docs.length){rd[n]=true;clearTimeout(tm)}draw()},function(e){window.DG+=" | "+n+" error: "+(e&&e.code);if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+'<br><small dir="ltr">'+esc(window.DG)+'</small></div>'})})};
+  if(window.FSX||window.FSERR)go();else window.addEventListener("fsready",go);return}
+ if(!(window.claude&&claude.use)){window.DG=window.DG||"config.js is missing or empty";return}
  claude.use("db").then(function(db){
   if(!db)return;
   ["orders","users","photos"].forEach(function(n){

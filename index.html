@@ -443,9 +443,9 @@ function draw(){
 /* data */
 (function(){
  tl=lang;tc0=co;R();setInterval(function(){draw()},300000);
- var tm=setTimeout(function(){if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+'</div>'},10000);
- if(window.firebase&&window.FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId){firebase.initializeApp(FIREBASE_CONFIG);var fs=firebase.firestore();fs.settings({experimentalForceLongPolling:true});try{fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}["orders","users","photos"].forEach(function(n){C[n]=fs.collection(n);C[n].onSnapshot(function(s){D[n]=s.docs.map(function(d){return d.data()});if(n==="orders")D[n].sort(function(a,b){return b.id-a.id});var fc=s.metadata&&s.metadata.fromCache;if(!fc||s.docs.length){rd[n]=true;clearTimeout(tm)}draw()},function(e){if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+'<br><small dir="ltr">'+esc(e&&e.code||"")+'</small></div>'})});return}
- if(!(window.claude&&claude.use))return;
+ var tm=setTimeout(function(){if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+(window.DG?'<br><small dir="ltr">'+esc(window.DG)+'</small>':'')+'<br><br><button onclick="location.reload()">↻</button></div>'},10000);
+ if(window.firebase&&window.FIREBASE_CONFIG&&FIREBASE_CONFIG.projectId){window.DG="sdk ok, project "+FIREBASE_CONFIG.projectId;firebase.initializeApp(FIREBASE_CONFIG);var fs=firebase.firestore();fs.settings({experimentalForceLongPolling:true});try{fs.enablePersistence({synchronizeTabs:true}).catch(function(){})}catch(e){}["orders","users","photos"].forEach(function(n){C[n]=fs.collection(n);C[n].onSnapshot(function(s){D[n]=s.docs.map(function(d){return d.data()});if(n==="orders")D[n].sort(function(a,b){return b.id-a.id});var fc=s.metadata&&s.metadata.fromCache;window.DG+=" | "+n+": "+(fc?"cache":"server")+" "+s.docs.length;if(!fc||s.docs.length){rd[n]=true;clearTimeout(tm)}draw()},function(e){window.DG+=" | "+n+" error: "+(e&&e.code);if(mode()==="load")$("app").innerHTML='<div class="e">'+t("noload")+'<br><small dir="ltr">'+esc(e&&e.code||"")+'</small></div>'})});return}
+ if(!(window.claude&&claude.use)){window.DG=window.firebase?"config.js is missing or empty":"Firebase SDK did not load (www.gstatic.com blocked?)";return}
  claude.use("db").then(function(db){
   if(!db)return;
   ["orders","users","photos"].forEach(function(n){

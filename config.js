@@ -4,5 +4,6 @@ window.FIREBASE_CONFIG = {
   projectId: "elaraby---service",
   storageBucket: "elaraby---service.firebasestorage.app",
   messagingSenderId: "1041912530105",
-  appId: "1:1041912530105:web:28d72c9cdd390536830768"
+  appId: "1:1041912530105:web:28d72c9cdd390536830768",
+  databaseId: "default"
 };

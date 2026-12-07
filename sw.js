@@ -1,4 +1,4 @@
-var K="elaraby-v8",F=["./","index.html","manifest.json","icon.svg","icon-192.png","icon-512.png"];
+var K="elaraby-v9",F=["./","index.html","manifest.json","icon.svg","icon-192.png","icon-512.png"];
 self.addEventListener("install",function(e){e.waitUntil(caches.open(K).then(function(c){return c.addAll(F)}));self.skipWaiting()});
 self.addEventListener("activate",function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(x){return x!==K}).map(function(x){return caches.delete(x)}))}));self.clients.claim()});
 self.addEventListener("fetch",function(e){var r=e.request;if(r.method!=="GET"||new URL(r.url).origin!==location.origin)return;
